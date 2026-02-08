@@ -1,0 +1,34 @@
+name: GriefSentry
+main: games.luminor.griefsentry.GriefSentryPlugin
+version: 1.0.0
+api-version: '1.21'
+author: GriefSentry
+commands:
+  griefsentry:
+    description: GriefSentry main command
+    usage: /griefsentry reload
+    permission: griefsentry.admin
+permissions:
+  griefsentry.unsafe.*:
+    description: Allow all unsafe actions (TNT, wither skulls, fire, dispensers)
+    default: op
+    children:
+      griefsentry.unsafe.tnt: true
+      griefsentry.unsafe.wither_skull: true
+      griefsentry.unsafe.fire: true
+      griefsentry.unsafe.dispenser: true
+  griefsentry.unsafe.tnt:
+    description: Allow placing/igniting TNT and TNT minecarts without replacement
+    default: op
+  griefsentry.unsafe.wither_skull:
+    description: Allow placing wither skeleton skulls without replacement
+    default: op
+  griefsentry.unsafe.fire:
+    description: Allow igniting blocks outside nether portals
+    default: op
+  griefsentry.unsafe.dispenser:
+    description: Allow placing and using dispensers
+    default: op
+  griefsentry.admin:
+    description: Allow reloading GriefSentry config
+    default: op
