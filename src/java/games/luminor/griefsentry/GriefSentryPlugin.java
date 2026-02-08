@@ -173,99 +173,20 @@ public class GriefSentryPlugin extends JavaPlugin implements Listener {
             return;
         }
         Block target = event.getBlock();
-        if (isPortalIgnition(target)) {
+        if (isObsidianIgnition(target)) {
             return;
         }
         event.setCancelled(true);
         player.sendMessage(msgFire);
     }
 
-    private boolean isPortalIgnition(Block block) {
-        if (!isInteriorBlock(block)) {
-            return false;
-        }
-        return isValidPortalFrame(block, BlockFace.EAST, BlockFace.WEST)
-                || isValidPortalFrame(block, BlockFace.NORTH, BlockFace.SOUTH);
-    }
-
-    private boolean isValidPortalFrame(Block center, BlockFace positive, BlockFace negative) {
-        int left = findBoundaryOffset(center, negative);
-        int right = findBoundaryOffset(center, positive);
-        int down = findBoundaryOffset(center, BlockFace.DOWN);
-        int up = findBoundaryOffset(center, BlockFace.UP);
-
-        if (left == Integer.MIN_VALUE || right == Integer.MIN_VALUE
-                || down == Integer.MIN_VALUE || up == Integer.MIN_VALUE) {
-            return false;
-        }
-
-        int width = right - left - 1;
-        int height = up - down - 1;
-        if (width < 2 || height < 3) {
-            return false;
-        }
-
-        for (int x = left; x <= right; x++) {
-            if (!isObsidian(getRelative(center, positive, negative, x, down))) {
-                return false;
-            }
-            if (!isObsidian(getRelative(center, positive, negative, x, up))) {
-                return false;
-            }
-        }
-
-        for (int y = down; y <= up; y++) {
-            if (!isObsidian(getRelative(center, positive, negative, left, y))) {
-                return false;
-            }
-            if (!isObsidian(getRelative(center, positive, negative, right, y))) {
-                return false;
-            }
-        }
-
-        for (int x = left + 1; x <= right - 1; x++) {
-            for (int y = down + 1; y <= up - 1; y++) {
-                if (!isInteriorBlock(getRelative(center, positive, negative, x, y))) {
-                    return false;
-                }
-            }
-        }
-
-        return true;
-    }
-
-    private int findBoundaryOffset(Block center, BlockFace direction) {
-        for (int i = 1; i <= 21; i++) {
-            Block b = center.getRelative(direction, i);
-            if (isObsidian(b)) {
-                return direction == BlockFace.DOWN || direction == BlockFace.WEST || direction == BlockFace.NORTH
-                        ? -i
-                        : i;
-            }
-            if (!isInteriorBlock(b)) {
-                return Integer.MIN_VALUE;
-            }
-        }
-        return Integer.MIN_VALUE;
-    }
-
-    private Block getRelative(Block center, BlockFace positive, BlockFace negative, int xOffset, int yOffset) {
-        Block base = yOffset >= 0
-                ? center.getRelative(BlockFace.UP, yOffset)
-                : center.getRelative(BlockFace.DOWN, -yOffset);
-        if (xOffset == 0) {
-            return base;
-        }
-        return xOffset > 0 ? base.getRelative(positive, xOffset) : base.getRelative(negative, -xOffset);
+    private boolean isObsidianIgnition(Block target) {
+        Block below = target.getRelative(BlockFace.DOWN);
+        return below.getType() == Material.OBSIDIAN;
     }
 
     private boolean isObsidian(Block block) {
         return block.getType() == Material.OBSIDIAN;
-    }
-
-    private boolean isInteriorBlock(Block block) {
-        Material type = block.getType();
-        return type == Material.AIR || type == Material.FIRE || type == Material.NETHER_PORTAL;
     }
 
     private boolean isRail(Material type) {
